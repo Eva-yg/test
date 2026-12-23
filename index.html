@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>提现金额猜猜猜</title>
+<style>
+*{box-sizing:border-box;}
+body{
+  background:#fff;
+  font-family: sans-serif;
+  padding:20px;
+  margin:0;
+}
+.box{
+  background:#ffde4a;
+  padding:22px;
+  border-radius:14px;
+  max-width:360px;
+  margin:30px auto;
+  text-align:center;
+}
+h2{
+  margin-top:0;
+  color:#d82800;
+  text-align:center;
+}
+input{
+  width:100%;
+  padding:10px;
+  font-size:16px;
+  margin:10px 0;
+  border:1px solid #ccc;
+  border-radius:6px;
+  text-align:center;
+}
+button{
+  background:#e63900;
+  color:white;
+  border:none;
+  padding:9px 14px;
+  border-radius:6px;
+  font-size:16px;
+  cursor:pointer;
+  display:block;
+  margin:10px auto;
+}
+#msg{
+  font-size:16px;
+  line-height:1.7;
+  white-space:pre-line;
+  text-align:center;
+}
+.toast{
+  position:fixed;
+  left:50%;
+  top:30%;
+  transform:translateX(-50%);
+  background:rgba(0,0,0,0.75);
+  color:#fff;
+  padding:12px 20px;
+  border-radius:8px;
+  font-size:16px;
+  text-align:center;
+  opacity:0;
+  transition:opacity 0.4s ease;
+  z-index:999;
+}
+.toast.hide{opacity:0;}
+.toast.show{opacity:1;}
+#restartBtn{
+  display: none;
+}
+</style>
+</head>
+<body>
+<div class="box">
+  <h2>====+提现金额猜猜猜+====</h2>
+  <div id="msg"></div>
+  <input id="inputVal" placeholder="在这里输入">
+  <br>
+  <button id="submitBtn" onclick="submit()">确认</button>
+  <button id="restartBtn" onclick="restartGame()">重新开始</button>
+</div>
+
+<div id="toastBox" class="toast"></div>
+
+<script>
+let answer;
+let guess;
+let count;
+let maxNum;
+let select;
+let again = "Yes";
+let confirm;
+let state = "input_select";
+
+const toastEl = document.getElementById("toastBox");
+const msgEl = document.getElementById("msg");
+const inputEl = document.getElementById("inputVal");
+const submitBtn = document.getElementById("submitBtn");
+const restartBtn = document.getElementById("restartBtn");
+
+// 默认2秒
+function showToast(text, time = 2000){
+  toastEl.innerText = text;
+  toastEl.classList.remove("hide");
+  toastEl.classList.add("show");
+  setTimeout(()=>{
+    toastEl.classList.remove("show");
+    toastEl.classList.add("hide");
+  }, time);
+}
+
+function showMsg(text){
+  msgEl.innerText = text;
+}
+
+function hideRestartBtn(){
+  restartBtn.style.display = "none";
+}
+function showRestartBtn(){
+  restartBtn.style.display = "block";
+}
+// 隐藏输入框和确认按钮
+function hideInput(){
+  inputEl.style.display = "none";
+  submitBtn.style.display = "none";
+}
+// 恢复输入框和确认按钮
+function showInput(){
+  inputEl.style.display = "block";
+  submitBtn.style.display = "block";
+}
+
+function startInputSelect(){
+  state = "input_select";
+  showInput();
+  hideRestartBtn();
+  showMsg(`请选择你想提现的金额档：
+1: 1~50
+2: 1~100
+3: 1~1000
+输入你选择的金额档：`);
+}
+
+function restartGame(){
+  again = "Yes";
+  startInputSelect();
+}
+
+function submit(){
+  let raw = inputEl.value.trim();
+  inputEl.value = "";
+
+  if(state === "input_select"){
+    let num = Number(raw);
+    if(isNaN(num)){
+      showToast("你到底想不想提现。");
+      startInputSelect();
+      return;
+    }
+    select = num;
+    if(select <= 0){
+      showToast("不行！必须选择一档！");
+      startInputSelect();
+      return;
+    }
+    else{
+      if(select === 1){
+        maxNum = 50;
+      }else if(select === 2){
+        maxNum = 100;
+      }else if(select === 3){
+        maxNum = 1000;
+      }else{
+        showToast("大胆！简直异想天开！给你个1~100的中档额度吧！");
+        maxNum = 100;
+      }
+      answer = Math.floor(Math.random() * maxNum) + 1;
+      count = 0;
+      showMsg("这次你一定要提现！请输入你猜的金额：");
+      state = "guess_loop";
+      return;
+    }
+  }
+
+  if(state === "guess_loop"){
+    let num = Number(raw);
+    if(isNaN(num)){
+      showToast("请输入数字");
+      return;
+    }
+    guess = num;
+    count = count + 1;
+    if(guess > answer){
+      showToast("多了！");
+    }else if(guess < answer){
+      showToast("少了！");
+    }else{
+      showToast(`恭喜你中大奖了！一共猜了 ${count} 次，真是太不容易了！`, 10000);
+      state = "ask_continue";
+      showMsg("再邀请1个好友就能提现了！千万别放弃！输入Yes继续，输入No放弃：");
+    }
+    return;
+  }
+
+  if(state === "ask_continue"){
+    let s = raw.toLowerCase();
+    if(s === "yes"){
+      showToast("下次你一定能提现！", 5000);
+      again = "Yes";
+      startInputSelect();
+    }else if(s === "no"){
+      state = "confirm_leave";
+      showMsg("该福利金将在23小时后过期，确定要离开吗？输入Yes离开,输入No继续游戏：");
+    }else{
+      showToast("只能输入 Yes 或者 No");
+    }
+    return;
+  }
+
+  if(state === "confirm_leave"){
+    let s = raw.toLowerCase();
+    if(s === "yes"){
+      showToast("下次你一定能提现！", 5000);
+      again = "No";
+      showMsg("游戏结束");
+      state = "end";
+      hideInput();
+      showRestartBtn();
+    }else if(s === "no"){
+      showToast("加油！这次你一定能提现！");
+      again = "Yes";
+      startInputSelect();
+    }else{
+      showToast("只能输入 Yes 或者 No");
+    }
+    return;
+  }
+}
+
+inputEl.addEventListener("keydown", function(e){
+  if(e.key === "Enter"){
+    submit();
+  }
+});
+
+function gameLoop(){
+  if(again.toLowerCase() === "yes"){
+    startInputSelect();
+  }else{
+    showMsg("游戏结束");
+    hideInput();
+    showRestartBtn();
+  }
+}
+gameLoop();
+</script>
+</body>
+</html>
