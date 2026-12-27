@@ -2,31 +2,38 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>提现金额猜猜猜</title>
 <style>
 *{box-sizing:border-box;}
 body{
   background:#fff;
   font-family: sans-serif;
-  padding:20px;
+  padding:16px;
   margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
 }
 .box{
   background:#ffde4a;
-  padding:22px;
+  padding:22px 18px;
   border-radius:14px;
-  max-width:360px;
-  margin:30px auto;
+  width:100%;
+  max-width:380px;
+  margin:0 auto;
   text-align:center;
 }
 h2{
   margin-top:0;
   color:#d82800;
   text-align:center;
+  font-size:clamp(20px, 6vw, 26px);
 }
 input{
   width:100%;
-  padding:10px;
+  padding:12px;
   font-size:16px;
   margin:10px 0;
   border:1px solid #ccc;
@@ -37,23 +44,25 @@ button{
   background:#e63900;
   color:white;
   border:none;
-  padding:9px 14px;
+  padding:11px 16px;
   border-radius:6px;
   font-size:16px;
   cursor:pointer;
   display:block;
+  width:100%;
   margin:10px auto;
 }
 #msg{
-  font-size:16px;
+  font-size:clamp(15px, 4.5vw, 17px);
   line-height:1.7;
   white-space:pre-line;
   text-align:center;
+  word-break:break-word;
 }
 .toast{
   position:fixed;
   left:50%;
-  top:30%;
+  top:42%;
   transform:translateX(-50%);
   background:rgba(0,0,0,0.75);
   color:#fff;
@@ -61,6 +70,8 @@ button{
   border-radius:8px;
   font-size:16px;
   text-align:center;
+  max-width:86vw;
+  width:max-content;
   opacity:0;
   transition:opacity 0.4s ease;
   z-index:999;
@@ -93,6 +104,7 @@ let select;
 let again = "Yes";
 let confirm;
 let state = "input_select";
+let toastTimer = null;
 
 const toastEl = document.getElementById("toastBox");
 const msgEl = document.getElementById("msg");
@@ -102,10 +114,12 @@ const restartBtn = document.getElementById("restartBtn");
 
 // 默认2秒
 function showToast(text, time = 2000){
+  clearTimeout(toastTimer);
   toastEl.innerText = text;
   toastEl.classList.remove("hide");
   toastEl.classList.add("show");
-  setTimeout(()=>{
+
+  toastTimer = setTimeout(()=>{
     toastEl.classList.remove("show");
     toastEl.classList.add("hide");
   }, time);
@@ -197,7 +211,7 @@ function submit(){
     }else if(guess < answer){
       showToast("少了！");
     }else{
-      showToast(`恭喜你中大奖了！一共猜了 ${count} 次，真是太不容易了！`, 10000);
+      showToast(`恭喜你中大奖了！一共猜了 ${count} 次，真是太不容易了！`, 5000);
       state = "ask_continue";
       showMsg("再邀请1个好友就能提现了！千万别放弃！输入Yes继续，输入No放弃：");
     }
